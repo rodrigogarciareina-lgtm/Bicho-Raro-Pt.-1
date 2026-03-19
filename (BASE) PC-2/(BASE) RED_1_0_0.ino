@@ -1,5 +1,5 @@
 /*
- * FIRMWARE REDUNDANCY-PC (RED v1.0)
+ * FIRMWARE REDUNDANCY-PC [RED v1.0.0 (base)]
  * Sistema de Avionica Dual-Redundante MT1
  * 
  * FUNCIÓN PRINCIPAL:

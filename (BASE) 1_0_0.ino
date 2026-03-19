@@ -24,9 +24,9 @@
 #include <Servo.h> 
 
 // ===============================================
-// 1. CONFIGURACIÓN DE PINES (HARDWARE) - v1.1
+// 1. CONFIGURACIÓN DE PINES (HARDWARE) - v1.0
 // ===============================================
-// CAMBIOS v1.1 vs v1.0_3:
+// CAMBIOS v1.0 vs v1.0_3:
 // + BATT_PIN A0 AGREGADO: Lectura de batería con divisor 1:2
 // + Comentario aclarado: BUZZER ahora explicitamente COMPARTIDO con RED
 
@@ -38,7 +38,7 @@
 #define BUZZER 8               // Zumbador (COMPARTIDO con RED, salida conjunta)
 #define SERVO_PIN 9            // Servo paracaídas
 #define HEARTBEAT_PIN 3        // SALIDA: Heartbeat Main-PC (pulso cada 100ms)
-#define BATT_PIN A0            // [v1.1 NUEVO] Entrada analógica: Batería (divisor 1:2)
+#define BATT_PIN A0            // [v1.0 NUEVO] Entrada analógica: Batería (divisor 1:2)
 
 // ===============================================
 // 2. ESTRUCTURA DE TELEMETRÍA (29 BYTES)
@@ -58,7 +58,7 @@ struct __attribute__((packed)) Telemetria {
   // float lon;        // Longitud (grados, 6 decimales ±11cm precisión)
 } tx;
 
-// [v1.1 NUEVO] Estructura para medidas de sensores limpias (COMPARE test pre-despliegue)
+// [v1.0 NUEVO] Estructura para medidas de sensores limpias (COMPARE test pre-despliegue)
 struct __attribute__((packed)) MedidasSensor {
   float pres;     // Presion promedio de 20 muestras (Pa)
   float temp;     // Temperatura promedio de 20 muestras (C)
@@ -66,9 +66,9 @@ struct __attribute__((packed)) MedidasSensor {
 };
 
 // ===============================================
-// 3. VARIABLES DE CONTROL - v1.1
+// 3. VARIABLES DE CONTROL - v1.0
 // ===============================================
-// [v1.1 NUEVO] Constantes de batería - Lectura ADC en A0 con divisor 1:2
+// [v1.0 NUEVO] Constantes de batería - Lectura ADC en A0 con divisor 1:2
 const float BATT_MULTIPLIER = 2.0;      // Divisor de tensión 1:2
 const float BATT_CALIB_FACTOR = 1.048;   // Factor de calibración (ajustable)
 const float BAT_CRITICAL = 6.8;         // Umbral crítico: BIT 3 si < 6.8V
@@ -82,7 +82,7 @@ unsigned long tRadio = 0, tSD = 0, tHeartbeat = 0;
 bool sdOK = false;
 bool heartbeatState = false;  // Estado actual del heartbeat (toggle)
 bool systemCritical = false;  // Flag de fallo crítico
-bool servoDeployed = false;   // [v1.1 NUEVO] Flag de despliegue (previene disparos múltiples)
+bool servoDeployed = false;   // [v1.0 NUEVO] Flag de despliegue (previene disparos múltiples)
 
 // VARIABLES GPS (COMENTADAS - Descomentar cuando implementes GPS)
 // #include <SoftwareSerial.h>
@@ -175,7 +175,7 @@ void actualizarSensores() {
     lastMsV = millis();
   }
 
-  // [v1.1 NUEVO] Check: BATT (BIT 3) - Voltaje de batería en tiempo real
+  // [v1.0 NUEVO] Check: BATT (BIT 3) - Voltaje de batería en tiempo real
   // Divisor 1:2 físico: ADC lee max 5V (= 10V batería real)
   float batRaw = analogRead(BATT_PIN) * (5.0 / 1023.0);  // Convertir ADC raw a voltios
   tx.bat = batRaw * BATT_MULTIPLIER * BATT_CALIB_FACTOR;  // Aplicar factor de calibración
@@ -260,13 +260,13 @@ void gestionarVuelo() {
       if (tx.alt > altMax) altMax = tx.alt;
       break;
     
-    case 4: // [v1.1 NUEVO] DEPLOY (Desplegar paracaídas - AUTOMÁTICO)
+    case 4: // [v1.0 NUEVO] DEPLOY (Desplegar paracaídas - AUTOMÁTICO)
       tx.errorMask |= (1UL << 20);   // BIT 20: CHUTE (Paracaídas)
       if (!servoDeployed) {
-        // [v1.1 NUEVO] Despliegue automático del servo en 180°
+        // [v1.0 NUEVO] Despliegue automático del servo en 180°
         myservo.write(180);           // Desplegar servo (180° = paracaidas abierto)
         servoDeployed = true;         // Bloquear futuras escrituras
-        // [v1.1 NUEVO] Confirmación sonora de despliegue
+        // [v1.0 NUEVO] Confirmación sonora de despliegue
         digitalWrite(BUZZER, HIGH);   // Zumbador confirmación despliegue
         delay(100);
         digitalWrite(BUZZER, LOW);
@@ -301,12 +301,12 @@ void gestionarVuelo() {
 // 7. CONTROL POR COMANDOS SERIE
 // ===============================================
 
-// [v1.1 NUEVO] Funcion: Tomar 20 muestras limpias para validacion COMPARE
+// [v1.0 NUEVO] Funcion: Tomar 20 muestras limpias para validacion COMPARE
 MedidasSensor tomarYPromediarMuestras() {
   MedidasSensor medidas = {0, 0, 0};
   float sumPres = 0, sumTemp = 0, sumAlt = 0;
   
-  // [v1.1 NUEVO] 20 muestras con 15ms spacing = 300ms de adquisicion limpia
+  // [v1.0 NUEVO] 20 muestras con 15ms spacing = 300ms de adquisicion limpia
   for (int i = 0; i < 20; i++) {
     float p = bmp.readPressure();
     float t = bmp.readTemperature();
@@ -378,20 +378,20 @@ void procesarComandos() {
       Serial.println(tx.errorMask, BIN);
     }
     else if (cmd == "COMPARE") {
-      // [v1.1 NUEVO] COMPARE TEST: Validacion pre-vuelo de sincronizacion de sensores
+      // [v1.0 NUEVO] COMPARE TEST: Validacion pre-vuelo de sincronizacion de sensores
       // Bloqueador de ARM si diferencia > 2m entre Main y RED
       
       // Tomar 20 muestras limpias
       MedidasSensor medidas = tomarYPromediarMuestras();
       
-      // [v1.1 NUEVO] Enviar frame binario comprimido a RED: $M + 12 bytes
+      // [v1.0 NUEVO] Enviar frame binario comprimido a RED: $M + 12 bytes
       Serial.write('$');
       Serial.write('M');
       Serial.write((uint8_t*)&medidas, sizeof(medidas));
       Serial.write('\n');
       
       // Eco local detallado para debug
-      Serial.println("\n=== COMPARE TEST [v1.1] ===");
+      Serial.println("\n=== COMPARE TEST [v1.0] ===");
       Serial.println("MEDIDAS Main:");
       Serial.print("  Presion: "); Serial.print(medidas.pres, 2); Serial.println(" Pa");
       Serial.print("  Temp: "); Serial.print(medidas.temp, 2); Serial.println(" C");
@@ -417,7 +417,7 @@ void setup() {
   // Inicializar todos los sistemas
   inicializarSistemas();
   
-  Serial.println("MAIN-PC v1.1.0 INICIADO");
+  Serial.println("MAIN-PC v1.0.0 INICIADO");
 }
 
 void loop() {
@@ -450,6 +450,242 @@ void loop() {
   }
 }
 
+// ==========================================
+// 5. MAPEO COMPLETO DE BITS DE ERROR
+// ==========================================
+// INSTRUCCIONES: Descomentar y integrar según tus sensores disponibles
+// Tabla de referencia para los 24 bits de diagnóstico
+// 
+// ==========================================
+// FILA 1: ERRORES DE HARDWARE (BITS 0-7)
+// ==========================================
+/*
+// BIT 0: MAIN-PC - Error general del procesador central
+// Usar si hay detección de fallos críticos del sistema
+// if (systemFailed) {
+//   tx.errorMask |= (1UL << 0);
+// } else {
+//   tx.errorMask &= ~(1UL << 0);
+// }
+
+// BIT 1: IMU - Fallo de conexión/datos del acelerómetro/giro
+// #include <MPU6050.h> o similar
+// MPU6050 imu;
+// void verificarIMU() {
+//   if (!imu.testConnection()) {
+//     tx.errorMask |= (1UL << 1);
+//   } else {
+//     tx.errorMask &= ~(1UL << 1);
+//   }
+// }
+
+// BIT 2: BAR - Barómetro: Error de lectura o desconexión
+// if (!bmp.begin()) {
+//   tx.errorMask |= (1UL << 2);
+// } else {
+//   tx.errorMask &= ~(1UL << 2);
+// }
+
+// BIT 3: BATT - Voltaje por debajo de 3.6V (Batería crítica)
+// #define BATT_PIN A0
+// float voltage = analogRead(BATT_PIN) * (5.0 / 1023.0) * (voltage_divider);
+// if (voltage < 3.6) {
+//   tx.errorMask |= (1UL << 3);
+// } else {
+//   tx.errorMask &= ~(1UL << 3);
+// }
+
+// BIT 4: SERV - Fallo de corriente o bloqueo del Servo
+// void verificarServo() {
+//   int servoPos = myservo.read();
+//   if (servoPos < 0 || servoPos > 180) { // Valor inválido
+//     tx.errorMask |= (1UL << 4);
+//   } else {
+//     tx.errorMask &= ~(1UL << 4);
+//   }
+// }
+
+// BIT 5: SD-LOG - Error de escritura o tarjeta extraída
+// YA IMPLEMENTADO en inicializarSistemas()
+
+// BIT 6: GPS - Sin señal de satélites o fallo de módulo
+// #include <TinyGPS++.h>
+// TinyGPSPlus gps;
+// void verificarGPS() {
+//   if (!gps.location.isValid()) {
+//     tx.errorMask |= (1UL << 6);
+//   } else {
+//     tx.errorMask &= ~(1UL << 6);
+//   }
+// }
+
+// BIT 7: RF-LINK - Pérdida de paquetes o señal débil (RSSI)
+// if (rssi < RSSI_THRESHOLD) {
+//   tx.errorMask |= (1UL << 7);
+// } else {
+//   tx.errorMask &= ~(1UL << 7);
+// }
+*/
+
+// ==========================================
+// FILA 2: ERRORES DINÁMICOS (BITS 8-15)
+// ==========================================
+/*
+// BIT 8: TRACK - Seguimiento de trayectoria activo
+// if (trackingActive) {
+//   tx.errorMask |= (1UL << 8);
+// } else {
+//   tx.errorMask &= ~(1UL << 8);
+// }
+
+// BIT 9: SPEED - Superado límite de velocidad de diseño
+// #define MAX_DESIGN_SPEED 150.0 // m/s
+// if (abs(tx.vvel) > MAX_DESIGN_SPEED) {
+//   tx.errorMask |= (1UL << 9);
+// } else {
+//   tx.errorMask &= ~(1UL << 9);
+// }
+
+// BIT 10: GIRO - Rotación excesiva (Roll) detectada
+// #define MAX_ROLL 45.0 // grados
+// if (imu.getRotationX() > MAX_ROLL) { // Necesita IMU
+//   tx.errorMask |= (1UL << 10);
+// } else {
+//   tx.errorMask &= ~(1UL << 10);
+// }
+
+// BIT 11: C-ALT - Altitud de crucero / Target alcanzado
+// #define TARGET_ALTITUDE 5000.0 // metros
+// if (tx.alt >= TARGET_ALTITUDE) {
+//   tx.errorMask |= (1UL << 11);
+// } else {
+//   tx.errorMask &= ~(1UL << 11);
+// }
+
+// BIT 12: MAX-G - Superadas las Gs máximas estructurales
+// #define MAX_G_STRUCTURAL 20.0 // Gs
+// float accelMagnitude = sqrt(ax*ax + ay*ay + az*az) / 9.81; // en Gs
+// if (accelMagnitude > MAX_G_STRUCTURAL) {
+//   tx.errorMask |= (1UL << 12);
+// } else {
+//   tx.errorMask &= ~(1UL << 12);
+// }
+
+// BIT 13: ACC-CAL - Calibración de acelerómetros en curso
+// if (isCalibrating) {
+//   tx.errorMask |= (1UL << 13);
+// } else {
+//   tx.errorMask &= ~(1UL << 13);
+// }
+
+// BIT 14: VIB - Vibración Crítica: Detectada en Max-Q
+// if (detectarVibracionCritica()) {
+//   tx.errorMask |= (1UL << 14);
+// } else {
+//   tx.errorMask &= ~(1UL << 14);
+// }
+
+// BIT 15: INTERF - Interferencias detectadas en el bus I2C/SPI
+// if (i2cErrorCount > THRESHOLD || spiErrorCount > THRESHOLD) {
+//   tx.errorMask |= (1UL << 15);
+// } else {
+//   tx.errorMask &= ~(1UL << 15);
+// }
+*/
+
+// ==========================================
+// FILA 3: ERRORES DE MISIÓN (BITS 16-23)
+// ==========================================
+/*
+// BIT 16: CHUTE - PARACAÍDAS: Desplegado (Estado 4)
+// YA IMPLEMENTADO en gestionarVuelo() - case 4
+
+// BIT 17: TEMP - Temperatura interna fuera de rango
+// if (tx.temp < -40 || tx.temp > 85) {
+//   tx.errorMask |= (1UL << 17);
+// } else {
+//   tx.errorMask &= ~(1UL << 17);
+// }
+
+// BIT 18: PAYL - Carga útil (Payload) activada/liberada
+// if (payloadActivated) {
+//   tx.errorMask |= (1UL << 18);
+// } else {
+//   tx.errorMask &= ~(1UL << 18);
+// }
+
+// BIT 19: IMP - IMPULSO: Motor quemando (Estado 2)
+// YA IMPLEMENTADO en gestionarVuelo() - case 2
+
+// BIT 20: APOG - APOGEO: Punto de máxima altura detectado
+// YA IMPLEMENTADO en gestionarVuelo() - case 4
+
+// BIT 21: ARM - SISTEMA ARMADO: Listo para ignición
+// YA IMPLEMENTADO en gestionarVuelo() - case 1 y case 0
+
+// BIT 22: PC-2 - Fallo en el computador de respaldo
+// if (heartbeatPC_Lost) {
+//   tx.errorMask |= (1UL << 22);
+// } else {
+//   tx.errorMask &= ~(1UL << 22);
+// }
+
+// BIT 23: T.O. - TAKE-OFF: Despegue confirmado (+10m)
+// YA IMPLEMENTADO en gestionarVuelo() - case 1 (cuando alt > 10m)
+*/
+
+// ==========================================
+// 6. EXTENSIÓN: ESTRUCTURA DE TELEMETRÍA AMPLIADA (OPCIONAL)
+// ==========================================
+/*
+// Si necesitas enviar más datos (IMU, GPS, batería, etc.), 
+// considera expandir la estructura Telemetria. Ejemplo:
+
+struct __attribute__((packed)) TelemetriaExtendida {
+  uint32_t ms;           // Tiempo (ms)
+  float alt;             // Altitud relativa (m)
+  float pres;            // Presión (Pa)
+  float temp;            // Temperatura (C)
+  float bat;             // Batería (V)
+  float vvel;            // Velocidad Vertical (m/s)
+  float accelX, accelY, accelZ;  // Aceleración (m/s²) - IMU
+  float gyroX, gyroY, gyroZ;     // Rotación (°/s) - IMU
+  float lat, lon;        // Latitud, Longitud - GPS
+  uint32_t errorMask;    // Bits de error (0-23)
+  uint8_t state;         // Estado actual (0-6)
+  uint8_t rssi;          // Potencia de señal RF (%)
+} txExt;
+// TOTAL TAMAÑO: ~60 bytes (ajustar según necesidad)
+
+// Para usar en loop():
+// Serial.write((uint8_t*)&txExt, sizeof(txExt));
+*/
+
+// ==========================================
+// 7. NOTAS SOBRE SENSORES PENDIENTES
+// ==========================================
+/*
+SENSORES A INTEGRAR (según tu plan):
+- IMU (MPU6050 o MPU9250): Para aceleración y rotación
+  → Conectar por I2C (SDA, SCL)
+  → Bits relacionados: 1, 10, 12, 13, 14
+  
+- GPS (NEO-6M o similar): Para posición
+  → Conectar por Serial (RX, TX) a UART 1 o software serial
+  → Bits relacionados: 6, 11
+  
+- Sensor de Batería: Para voltaje
+  → Conectar a puerto analógico (A0-A5)
+  → Bits relacionados: 3
+  
+- Heartbeat PC Redundancia: Para monitoreo bidireccional
+  → Conectar pin digital (entrada/salida)
+  → Bits relacionados: 21, 22
+  → Ya hay placeholder en gestionarHeartbeat()
+*/
+
+
+//[V1.0.0]
 // ===============================================
 // NOTAS FINALES Y PRÓXIMAS EXPANSIONES
 // ===============================================

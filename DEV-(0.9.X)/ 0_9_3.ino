@@ -34,7 +34,7 @@
 #define BUZZER 8               // Zumbador
 #define SERVO_PIN 9            // Servo paracaídas
 #define HEARTBEAT_PIN 3        // SALIDA: Heartbeat Main-PC (pulso cada 100ms)
-// NOTA: BATT_PIN A0 implementado en v1.1 (lectura de batería con divisor 1:2)
+// NOTA: BATT_PIN A0 implementado en v1.0 (lectura de batería con divisor 1:2)
 
 // ===============================================
 // 2. ESTRUCTURA DE TELEMETRÍA (29 BYTES)
@@ -74,7 +74,7 @@ bool sdOK = false;
 bool heartbeatState = false;  // Estado actual del heartbeat (toggle)
 bool systemCritical = false;  // Flag de fallo crítico
 // NOTA v1.0_3 BASE: Sin logística de batería ni servo deployment automático
-// (Implementados en v1.1: servoDeployed flag, BATT_MULTIPLIER, BATT_CALIB_FACTOR, BAT_CRITICAL)
+// (Implementados en v1.0: servoDeployed flag, BATT_MULTIPLIER, BATT_CALIB_FACTOR, BAT_CRITICAL)
 
 // VARIABLES GPS (COMENTADAS - Descomentar cuando implementes GPS)
 // #include <SoftwareSerial.h>
@@ -168,7 +168,7 @@ void actualizarSensores() {
   }
 
   // Check: BATT (BIT 3) - Voltaje de batería por debajo de 7.0V
-  // Ver v1.1 para implementación completa: lectura ADC en A0, divisor 1:2, factor calibración
+  // Ver v1.0 para implementación completa: lectura ADC en A0, divisor 1:2, factor calibración
   // DESCOMENTAR si implementas sensor:
   // float voltage = analogRead(BATT_PIN) * (5.0 / 1023.0) * voltage_divider;
   // if (voltage < 7.0) {
@@ -256,7 +256,7 @@ void gestionarVuelo() {
       tx.errorMask |= (1UL << 20);   // BIT 20: CHUTE (Paracaídas)
       
       // DESCOMENTAR para control real del servo:
-      // Ver v1.1 para despliegue automático completo (myservo.write(180), servoDeployed flag, buzzer confirmación)
+      // Ver v1.0 para despliegue automático completo (myservo.write(180), servoDeployed flag, buzzer confirmación)
       // myservo.write(90);
       
       tx.state = 5;
@@ -433,7 +433,7 @@ void loop() {
 
 // ===============================================
 // NOTAS FINALES Y PRÓXIMAS EXPANSIONES
-// ===============================================
+// =============================================== 
 /*
 SENSORES A EXPANDIR:
 1. IMU (MPU6050): Bits 1, 10, 12, 13, 14
