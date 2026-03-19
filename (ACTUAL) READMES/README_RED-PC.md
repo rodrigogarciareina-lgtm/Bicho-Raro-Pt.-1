@@ -884,7 +884,7 @@ Esperado:
 
 ## 🔮 Roadmap de Mejoras
 
-### v1.1
+### v1.0
 - [ ] Detección automática de BMP fallido en ambas CPUs
 - [ ] Redundancia de verificación (3+ lecturas BMP antes de transición)
 - [ ] Modo de conservación de energía si emergencia prolongada

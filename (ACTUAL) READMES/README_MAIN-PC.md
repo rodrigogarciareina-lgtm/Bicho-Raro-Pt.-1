@@ -426,7 +426,7 @@ ACK: SISTEMA ARMADO
 STATE:1 ALT:0.0 MASK:2097152
 
 [RED responde al COMPARE]
-=== COMPARE TEST [v1.1] ===
+=== COMPARE TEST [v1.0] ===
 MEDIDAS Main:
   Presion: 101325.50 Pa
   ...

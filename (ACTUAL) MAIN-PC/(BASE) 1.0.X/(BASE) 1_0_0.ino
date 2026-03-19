@@ -24,9 +24,9 @@
 #include <Servo.h> 
 
 // ===============================================
-// 1. CONFIGURACIÓN DE PINES (HARDWARE) - v1.1
+// 1. CONFIGURACIÓN DE PINES (HARDWARE) - v1.0
 // ===============================================
-// CAMBIOS v1.1 vs v1.0_3:
+// CAMBIOS v1.0 vs v1.0_3:
 // + BATT_PIN A0 AGREGADO: Lectura de batería con divisor 1:2
 // + Comentario aclarado: BUZZER ahora explicitamente COMPARTIDO con RED
 
@@ -38,7 +38,7 @@
 #define BUZZER 8               // Zumbador (COMPARTIDO con RED, salida conjunta)
 #define SERVO_PIN 9            // Servo paracaídas
 #define HEARTBEAT_PIN 3        // SALIDA: Heartbeat Main-PC (pulso cada 100ms)
-#define BATT_PIN A0            // [v1.1 NUEVO] Entrada analógica: Batería (divisor 1:2)
+#define BATT_PIN A0            // [v1.0 NUEVO] Entrada analógica: Batería (divisor 1:2)
 
 // ===============================================
 // 2. ESTRUCTURA DE TELEMETRÍA (29 BYTES)
@@ -58,7 +58,7 @@ struct __attribute__((packed)) Telemetria {
   // float lon;        // Longitud (grados, 6 decimales ±11cm precisión)
 } tx;
 
-// [v1.1 NUEVO] Estructura para medidas de sensores limpias (COMPARE test pre-despliegue)
+// [v1.0 NUEVO] Estructura para medidas de sensores limpias (COMPARE test pre-despliegue)
 struct __attribute__((packed)) MedidasSensor {
   float pres;     // Presion promedio de 20 muestras (Pa)
   float temp;     // Temperatura promedio de 20 muestras (C)
@@ -66,9 +66,9 @@ struct __attribute__((packed)) MedidasSensor {
 };
 
 // ===============================================
-// 3. VARIABLES DE CONTROL - v1.1
+// 3. VARIABLES DE CONTROL - v1.0
 // ===============================================
-// [v1.1 NUEVO] Constantes de batería - Lectura ADC en A0 con divisor 1:2
+// [v1.0 NUEVO] Constantes de batería - Lectura ADC en A0 con divisor 1:2
 const float BATT_MULTIPLIER = 2.0;      // Divisor de tensión 1:2
 const float BATT_CALIB_FACTOR = 1.048;   // Factor de calibración (ajustable)
 const float BAT_CRITICAL = 6.8;         // Umbral crítico: BIT 3 si < 6.8V
@@ -82,7 +82,7 @@ unsigned long tRadio = 0, tSD = 0, tHeartbeat = 0;
 bool sdOK = false;
 bool heartbeatState = false;  // Estado actual del heartbeat (toggle)
 bool systemCritical = false;  // Flag de fallo crítico
-bool servoDeployed = false;   // [v1.1 NUEVO] Flag de despliegue (previene disparos múltiples)
+bool servoDeployed = false;   // [v1.0 NUEVO] Flag de despliegue (previene disparos múltiples)
 
 // VARIABLES GPS (COMENTADAS - Descomentar cuando implementes GPS)
 // #include <SoftwareSerial.h>
@@ -175,7 +175,7 @@ void actualizarSensores() {
     lastMsV = millis();
   }
 
-  // [v1.1 NUEVO] Check: BATT (BIT 3) - Voltaje de batería en tiempo real
+  // [v1.0 NUEVO] Check: BATT (BIT 3) - Voltaje de batería en tiempo real
   // Divisor 1:2 físico: ADC lee max 5V (= 10V batería real)
   float batRaw = analogRead(BATT_PIN) * (5.0 / 1023.0);  // Convertir ADC raw a voltios
   tx.bat = batRaw * BATT_MULTIPLIER * BATT_CALIB_FACTOR;  // Aplicar factor de calibración
@@ -260,13 +260,13 @@ void gestionarVuelo() {
       if (tx.alt > altMax) altMax = tx.alt;
       break;
     
-    case 4: // [v1.1 NUEVO] DEPLOY (Desplegar paracaídas - AUTOMÁTICO)
+    case 4: // [v1.0 NUEVO] DEPLOY (Desplegar paracaídas - AUTOMÁTICO)
       tx.errorMask |= (1UL << 20);   // BIT 20: CHUTE (Paracaídas)
       if (!servoDeployed) {
-        // [v1.1 NUEVO] Despliegue automático del servo en 180°
+        // [v1.0 NUEVO] Despliegue automático del servo en 180°
         myservo.write(180);           // Desplegar servo (180° = paracaidas abierto)
         servoDeployed = true;         // Bloquear futuras escrituras
-        // [v1.1 NUEVO] Confirmación sonora de despliegue
+        // [v1.0 NUEVO] Confirmación sonora de despliegue
         digitalWrite(BUZZER, HIGH);   // Zumbador confirmación despliegue
         delay(100);
         digitalWrite(BUZZER, LOW);
@@ -301,12 +301,12 @@ void gestionarVuelo() {
 // 7. CONTROL POR COMANDOS SERIE
 // ===============================================
 
-// [v1.1 NUEVO] Funcion: Tomar 20 muestras limpias para validacion COMPARE
+// [v1.0 NUEVO] Funcion: Tomar 20 muestras limpias para validacion COMPARE
 MedidasSensor tomarYPromediarMuestras() {
   MedidasSensor medidas = {0, 0, 0};
   float sumPres = 0, sumTemp = 0, sumAlt = 0;
   
-  // [v1.1 NUEVO] 20 muestras con 15ms spacing = 300ms de adquisicion limpia
+  // [v1.0 NUEVO] 20 muestras con 15ms spacing = 300ms de adquisicion limpia
   for (int i = 0; i < 20; i++) {
     float p = bmp.readPressure();
     float t = bmp.readTemperature();
@@ -378,20 +378,20 @@ void procesarComandos() {
       Serial.println(tx.errorMask, BIN);
     }
     else if (cmd == "COMPARE") {
-      // [v1.1 NUEVO] COMPARE TEST: Validacion pre-vuelo de sincronizacion de sensores
+      // [v1.0 NUEVO] COMPARE TEST: Validacion pre-vuelo de sincronizacion de sensores
       // Bloqueador de ARM si diferencia > 2m entre Main y RED
       
       // Tomar 20 muestras limpias
       MedidasSensor medidas = tomarYPromediarMuestras();
       
-      // [v1.1 NUEVO] Enviar frame binario comprimido a RED: $M + 12 bytes
+      // [v1.0 NUEVO] Enviar frame binario comprimido a RED: $M + 12 bytes
       Serial.write('$');
       Serial.write('M');
       Serial.write((uint8_t*)&medidas, sizeof(medidas));
       Serial.write('\n');
       
       // Eco local detallado para debug
-      Serial.println("\n=== COMPARE TEST [v1.1] ===");
+      Serial.println("\n=== COMPARE TEST [v1.0] ===");
       Serial.println("MEDIDAS Main:");
       Serial.print("  Presion: "); Serial.print(medidas.pres, 2); Serial.println(" Pa");
       Serial.print("  Temp: "); Serial.print(medidas.temp, 2); Serial.println(" C");
