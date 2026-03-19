@@ -1,4 +1,4 @@
-# 🚀 MAIN-PC (v1.1.0) - Firmware Principal del Cohete MT1
+# 🚀 MAIN-PC (v1.0.0 (base)) - Firmware Principal del Cohete MT1
 
 ## 📋 Descripción General
 
@@ -421,7 +421,7 @@ Mensajes de debug (Serial.println)
 ### Serial Monitor (115200 baud)
 
 ```
-MAIN-PC v1.1.0 INICIADO
+MAIN-PC v1.0.0 (base) INICIADO
 ACK: SISTEMA ARMADO
 STATE:1 ALT:0.0 MASK:2097152
 

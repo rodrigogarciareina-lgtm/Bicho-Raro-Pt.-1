@@ -417,7 +417,7 @@ void setup() {
   // Inicializar todos los sistemas
   inicializarSistemas();
   
-  Serial.println("MAIN-PC v1.1.0 INICIADO");
+  Serial.println("MAIN-PC v1.0.0 (base) INICIADO");
 }
 
 void loop() {

@@ -650,7 +650,7 @@ Caso 2: Fallo de Main en medio del vuelo
 
 - [ ] **Heartbeat:** RED detecta toggle Main cada 100ms
   ```
-  Serial Main: "MAIN-PC v1.1.0 INICIADO"
+  Serial Main: "MAIN-PC v1.0.0 (base) INICIADO"
   Serial RED: "REDUNDANCY-PC v1.0 INICIADO (MODO ESCUCHA)"
   ```
 
