@@ -1027,6 +1027,6 @@ analogRead(A0)                        // Lectura ADC
 
 ---
 
-**Versión:** 1.1.0  
+**Versión:** 1.0.0  
 **Última actualización:** 17 Mar 2026  
 **Autor:** MT1 Redundancy System Team (Rodrigo García Reina)

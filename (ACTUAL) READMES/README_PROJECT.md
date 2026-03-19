@@ -835,6 +835,6 @@ LECCIÓN: Considerar mecanismo pasivo de despliegue
 
 ---
 
-**Versión:** 1.1.0  
+**Versión:** 1.0.0  
 **Última actualización:** 17 Mar 2026  
 **Autor:** MT1 Flight Computer Team (Rodrigo García Reina)
