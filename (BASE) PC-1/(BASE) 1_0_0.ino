@@ -1,4 +1,5 @@
 /*
+ * (20-03-26) VERSIÓN 1.0.0 - PRIMERA IMPLEMENTACIÓN COMPLETA
  * FIRMWARE MAIN-PC (v1.0.0)
  * Sistema de Avionica Dual-Redundante MT1
  * 
