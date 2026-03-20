@@ -1,5 +1,5 @@
 /*
- * FIRMWARE MAIN-PC (v1.0.3)
+ * FIRMWARE MAIN-PC (v1.0.0)
  * Sistema de Avionica Dual-Redundante MT1
  * 
  * FUNCIÓN PRINCIPAL:

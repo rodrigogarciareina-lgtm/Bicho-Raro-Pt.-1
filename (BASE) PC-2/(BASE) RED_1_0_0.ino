@@ -1,4 +1,5 @@
 /*
+ * (20-03-26) VERSIÓN 1.0.0 - PRIMERA IMPLEMENTACIÓN COMPLETA
  * FIRMWARE REDUNDANCY-PC [RED v1.0.0 (base)]
  * Sistema de Avionica Dual-Redundante MT1
  * 
