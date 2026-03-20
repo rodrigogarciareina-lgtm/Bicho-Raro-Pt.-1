@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>MT-1 MISSION CONTROL | GROUND STATION</title>
+    <link rel="stylesheet" href="index.css">
+    <script src="https://cdn.jsdelivr.net/npm/node-red-contrib-uibuilder@6.4.1/front-end/uibuilder.iife.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+ 
+<body>
+    <div id="app">
+        <nav class="sidebar">
+            <div class="logo-box">MT-1</div>
+            <button onclick="showTab('vuelo')" id="btn-vuelo" class="tab-btn active">🚀 VUELO</button>
+            <button onclick="showTab('datos')" id="btn-datos" class="tab-btn">📈 DATOS</button>
+            <button onclick="showTab('mapa')" id="btn-mapa" class="tab-btn">🗺️ RADAR</button>
+            <button onclick="showTab('status')" id="btn-status" class="tab-btn">🏥 STATUS</button>
+        </nav>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="header-left">
+                    <span id="header-title">CONTROL DE MISIÓN</span>
+                    <span id="global-status">STANDBY</span>
+                </div>
+                <div class="header-right">
+                    <span id="rssi-display">📡 RSSI: <b id="rssi-val">--</b> dBm</span>
+                    <span id="clock">00:00:00</span>
+                </div>
+            </header>
+
+            <div class="view-container">
+                <section id="tab-vuelo" class="view active">
+                    <div id="container-3d"></div>
+                    <div class="hud-overlay">
+                        <div class="hud-item">V. VERTICAL: <span id="hud-v-vel">0.0</span> m/s</div>
+                        <div class="hud-item">ALTITUD: <span id="hud-alt">0</span> m</div>
+                    </div>
+                </section>
+
+                <section id="tab-datos" class="view">
+                    <div class="summary-row">
+                        <div class="summary-card neon-t"><span>Altitud</span><b id="sum-alt">0</b><i>m</i></div>
+                        <div class="summary-card cyan-t"><span>V. Vertical</span><b id="sum-v-vel">0</b><i>m/s</i></div>
+                        <div class="summary-card amber-t"><span>Presión</span><b id="sum-pres">0</b><i>hPa</i></div>
+                        <div class="summary-card mag-t"><span>Batería</span><b id="sum-bat">0.0</b><i>V</i></div>
+                    </div>
+                    <div class="charts-grid">
+                        <div class="chart-box"><span class="label">ALTITUD (m)</span><canvas id="c-alt"></canvas></div>
+                        <div class="chart-box"><span class="label">V. VERTICAL (m/s)</span><canvas
+                                id="c-v-vel"></canvas></div>
+                        <div class="chart-box"><span class="label">PRESIÓN (hPa)</span><canvas id="c-pres"></canvas>
+                        </div>
+                        <div class="chart-box"><span class="label">BATERÍA (V)</span><canvas id="c-bat"></canvas></div>
+                    </div>
+                </section>
+
+                <section id="tab-mapa" class="view">
+                    <div id="map-container"></div>
+                </section>
+
+                <section id="tab-status" class="view">
+                    <div class="led-grid" id="led-container"></div>
+                    <div class="console-wrapper">
+                        <div id="console-out"></div>
+                        <div class="command-line">
+                            <span class="prompt">MT1_ROOT@OS:~$</span>
+                            <input type="text" id="cmd-input" placeholder="Comando binario..." autocomplete="off">
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script src="index.js"></script>
+</body>
+
+</html>
