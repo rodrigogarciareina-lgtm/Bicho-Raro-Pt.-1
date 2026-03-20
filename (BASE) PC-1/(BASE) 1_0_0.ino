@@ -1,5 +1,5 @@
 /*
- * (20-03-2026) Version v1.0.0 - Fase de Desarrollo Inicial
+ * (20-03-2026) Version v1.0.0 - Fase estable inicial
  * FIRMWARE MAIN-PC (v1.0.0)
  * Sistema de Avionica Dual-Redundante MT1
  * 
