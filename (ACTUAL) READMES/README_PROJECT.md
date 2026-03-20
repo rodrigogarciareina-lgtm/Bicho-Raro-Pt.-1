@@ -829,12 +829,7 @@ LECCIÓN: Considerar mecanismo pasivo de despliegue
 ## 📞 Contacto y Soporte
 
 - **Proyecto:** Bicho-Raro Pt.1 (MT1 Aviónica Dual-Redundante)
-- **Autor:** Rodrigo García Reina
-- **Fecha:** 17 Mar 2026
+- **Autor:** MT1 Flight Computer Team (Rodrigo García Reina)
 - **Lenguaje:** Arduino C++
-
----
-
-**Versión:** 1.0.0  
-**Última actualización:** 17 Mar 2026  
-**Autor:** MT1 Flight Computer Team (Rodrigo García Reina)
+- **Versión:** 1.0.0 
+- **Fecha:** 20 Mar 2026
