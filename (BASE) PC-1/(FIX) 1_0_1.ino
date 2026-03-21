@@ -27,7 +27,7 @@
 // ===============================================
 // 1. CONFIGURACIÓN DE PINES (HARDWARE) - v1.0
 // ===============================================
-// CAMBIOS v1.0 vs v1.0_3:
+// CAMBIOS v0.9 vs v1.0.0:
 // + BATT_PIN A0 AGREGADO: Lectura de batería con divisor 1:2
 // + Comentario aclarado: BUZZER ahora explicitamente COMPARTIDO con RED
 
@@ -121,7 +121,7 @@ void inicializarSistemas() {
       if (!SD.exists(nombreArchivo)) {
         flightLog = SD.open(nombreArchivo, FILE_WRITE);
         if (flightLog) {
-          flightLog.println("ms,alt,vvel,mask,state");
+          flightLog.println("ms,alt,pres,temp,bat,state");
           sdOK = true;
         } else {
           tx.errorMask |= (1UL << 5);  // BIT 5: SD-LOG error
@@ -202,17 +202,17 @@ void logToSD() { //[v1.0.1 NUEVO] Correción de orden y campos para incluir bate
     flightLog.print(tx.alt);        flightLog.print(",");
     flightLog.print(tx.pres);       flightLog.print(",");
     flightLog.print(tx.temp);       flightLog.print(",");
-    flightLog.print(tx.bat);        flightLog.print(",");   // [v1.0.1]Nuevo campo de batería
-    flightLog.println(tx.state);    flightLog.print(",");
-    //flightLog.print(tx.vvel);       flightLog.print(",");   //Comentado para evitar guardar datos erróneos
-    //flightLog.print(tx.errorMask);  flightLog.print(",");   //Comentado para evitar guardar datos erróneos
+    flightLog.print(tx.bat);        flightLog.print(",");
+    //flightLog.print(tx.vvel);     flightLog.print(","); //Comentado para evitar guardar datos erróneos
+    //flightLog.print(tx.errorMask);flightLog.print(","); //Comentado para evitar guardar datos erróneos
+    flightLog.println(tx.state);    // ← println solo al final
+    flightLog.flush();   
     
     // COORDENADAS GPS (COMENTADAS - Descomentar con GPS):
     // flightLog.print(",");
     // flightLog.print(gpsLat, 6);   // 6 decimales
     // flightLog.print(",");
     // flightLog.println(gpsLon, 6); // 6 decimales
-    flightLog.flush();
   }
 }
 
@@ -263,6 +263,7 @@ void gestionarVuelo() {
     case 3: // COASTING (Sin motor)
       tx.errorMask &= ~(1UL << 19);  // Limpiar IMP
       if (tx.alt > altMax) altMax = tx.alt;
+      if (altMax - tx.alt > 1.5) { tx.state = 4; }
       break;
     
     case 4: // [v1.0 NUEVO] DEPLOY (Desplegar paracaídas - AUTOMÁTICO)
