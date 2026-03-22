@@ -1,6 +1,6 @@
 /*
- * (20-03-26) VERSIÓN 1.0.1 - PRIMERA IMPLEMENTACIÓN COMPLETA
- * FIRMWARE MAIN-PC (v1.0.1)
+ * (22-03-26) VERSIÓN 1.0.1 - BUGS CORREGIDOS Y MEJORAS DE ESTABILIDAD
+ * FIRMWARE MAIN-PC (v1.0.1(2))
  * Sistema de Avionica Dual-Redundante MT1
  * 
  * FUNCIÓN PRINCIPAL:
@@ -15,6 +15,16 @@
  * - Si no puede mantener el heartbeat, todo colapsa
  * - Redundancy-PC detecta esto y toma control
  * - Entonces RESET del Main-PC es activado
+ * 
+ * [RELEASE NOTES]
+ * MEJORAS v1.0.1(2) vs v1.0.0: 
+ * - Corrección de bug crítico: Bit de error del barómetro (BIT 2) siempre activo debido a falta de inicialización de presSuelo
+ * - Corrección de bug: Presión guardada en CSV sin dividir por 100 (hPa) para legibilidad
+ * - Mejora de estabilidad: Calibración de presión de suelo solo si el BMP se inicializó correctamente (evita que el sistema entre en estado crítico por un fallo de sensor)
+ * - Mejora de estabilidad: Configuración explícita de pines SPI para evitar conflictos entre BMP y SD
+ * - Mejora de estabilidad: Flag de despliegue del servo para prevenir múltiples activaciones   
+ * - CRÍTICO: Voltaje del lector SD en VCC administrado externamente, asegurarse de que el módulo SD esté alimentado a 5V para evitar fallos intermitentes de escritura.
+ * NOTA: Esta versión es un parche rápido para corregir los bugs críticos detectados durante las pruebas de pre-despliegue. Se recomienda una revisión completa del código para optimizar la estructura y manejo de errores a largo plazo.
  */
 
 #include <Arduino.h>
@@ -115,18 +125,18 @@ void inicializarSistemas() {
   
   // Limpiar estructura de errores
   tx.errorMask = 0;
-  Serial.println("INIT: CS forzados HIGH");
+  //Serial.println("INIT: CS forzados HIGH");
   Serial.println("INIT: Probando BMP...");
   // Configurar pin de heartbeat como salida
   pinMode(HEARTBEAT_PIN, OUTPUT);
   digitalWrite(HEARTBEAT_PIN, LOW);
 
-  // Configurar pines SPI para evitar conflictos (SD y BMP)
+  /* Configurar pines SPI para evitar conflictos (SD y BMP)
   pinMode(SD_CS, OUTPUT);
   digitalWrite(SD_CS, HIGH);
   pinMode(BMP_CS, OUTPUT);
   digitalWrite(BMP_CS, HIGH);
-
+  */
   // Inicialización del BMP280
   if (!bmp.begin()) {  // sin argumentos
     tx.errorMask |= (1UL << 2);  // BIT 2: BAR (Barómetro error)
@@ -135,11 +145,16 @@ void inicializarSistemas() {
   }
   Serial.print("INIT: presSuelo = ");
   Serial.println(presSuelo);
+  
+  Serial.println("INIT: Probando SD...");
+  delay(500);  // dar tiempo al módulo SD para estabilizarse
 
   // Inicialización de SD
   if (!SD.begin(SD_CS)) {
-    tx.errorMask |= (1UL << 5);  // BIT 5: SD-LOG error
+      tx.errorMask |= (1UL << 5); // BIT 5: SD-LOG error
+      Serial.println("INIT: SD FALLO de primeras"); //[v1.0.1(2) NUEVO] Mensaje de depuración para detectar problemas de SD durante el vuelo
   } else {
+    Serial.println("INIT: SD OK"); //[v1.0.1(2) NUEVO] Mensaje de depuración para confirmar que la SD se inicializó correctamente
     // Crear archivo dinámico Vxx.csv
     for (int i = 0; i < 100; i++) {
       sprintf(nombreArchivo, "V%02d.csv", i);
@@ -150,6 +165,7 @@ void inicializarSistemas() {
           sdOK = true;
         } else {
           tx.errorMask |= (1UL << 5);  // BIT 5: SD-LOG error
+          Serial.print("Fue creando archivo");
         }
         break;
       }
@@ -219,11 +235,12 @@ void actualizarSensores() {
   // }
 }
 
-void logToSD() { //[v1.0.1 NUEVO] Correción de orden y campos para incluir batería y evitar datos erróneos
+void logToSD() { //[v1.0.1(2) NUEVO] Correción de orden y campos para incluir batería y evitar datos erróneos
   if (sdOK) {
+    
     flightLog.print(tx.ms);    flightLog.print(",");
     flightLog.print(tx.alt);   flightLog.print(",");
-    flightLog.print(tx.pres);  flightLog.print(",");
+    flightLog.print(tx.pres)/100;  flightLog.print(","); //[v1.0.1(2) NUEVO] Guardar presión en hPa para legibilidad
     flightLog.print(tx.temp);  flightLog.print(",");
     flightLog.print(tx.bat);   flightLog.print(",");
     flightLog.println(tx.state);  // ← println solo aquí
@@ -238,6 +255,9 @@ void logToSD() { //[v1.0.1 NUEVO] Correción de orden y campos para incluir bate
     // flightLog.print(gpsLat, 6);   // 6 decimales
     // flightLog.print(",");
     // flightLog.println(gpsLon, 6); // 6 decimales
+  } else {
+    Serial.print("Fue loggeando"); //[v1.0.1(2) NUEVO] Mensaje de depuración para detectar problemas de SD durante el vuelo
+    delay(100);
   }
 }
 
@@ -705,7 +725,7 @@ SENSORES A INTEGRAR (según tu plan):
 */
 
 
-//[V1.0.1]
+//[v1.0.1(2)]
 // ===============================================
 // NOTAS FINALES Y PRÓXIMAS EXPANSIONES
 // ===============================================

@@ -228,26 +228,33 @@ Conexión de GND (CRÍTICA):
 ```
 ┌─────────── SD Card #1 (Main-PC) ───────┐
 │                                        │
+│  VCC ← 5V  ⚠️ OBLIGATORIO 5V en R4    │
+│  GND                                   │
 │  CS ← Main-PC D4 (Chip Select)         │
 │  MOSI ← Main-PC D11 (SPI)              │
 │  MISO → Main-PC D12 (SPI)              │
 │  CLK ← Main-PC D13 (SPI)               │
-│  GND/VCC                               │
 │                                        │
 └────────────────────────────────────────┘
 
 ┌─────────── SD Card #2 (RED-PC) ───────┐
 │                                       │
+│  VCC ← 5V  ⚠️ OBLIGATORIO 5V en R4   │
+│  GND                                  │
 │  CS ← RED-PC D4 (Chip Select)         │
 │  MOSI ← RED-PC D11 (SPI)              │
 │  MISO → RED-PC D12 (SPI)              │
 │  CLK ← RED-PC D13 (SPI)               │
-│  GND/VCC                              │
 │                                       │
 └───────────────────────────────────────┘
 
 Nota: Bus SPI compartido (D11-D13), pero CS aislados
       → Sin conflicto, cada MCU elige su SD con su CS
+
+⚠️ CRÍTICO (Arduino Nano R4): El módulo SD requiere VCC a 5V
+   obligatoriamente. Con 3.3V el módulo no inicializa aunque
+   los pines de datos funcionen a 3.3V lógico sin problema.
+   Este bug costó 9 horas de debugging (22/03/2026).
 ```
 
 ### 8. Medidor de Batería (Divisor Analógico)
@@ -581,7 +588,7 @@ Caso 2: Fallo de Main en medio del vuelo
 
 | Componente | Cantidad | Notas |
 |------------|----------|-------|
-| Arduino Nano | 2 | Main-PC + RED-PC |
+| Nano R4 | 2 | Main-PC + RED-PC |
 | BMP280 I2C | 2 | Barómetro, independientes |
 | SD Card + Lector SPI | 2 | Logging independiente |
 | NEO-6M GPS | 1 | Compartido, escucha activa |

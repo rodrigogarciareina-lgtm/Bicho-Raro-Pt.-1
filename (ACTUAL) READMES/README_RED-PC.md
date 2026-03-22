@@ -17,7 +17,9 @@ El **RED-PC (Redundancy-PC)** es la CPU de redundancia del sistema MT1. Su funci
 
 ## 🔧 Hardware Independiente de RED-PC
 
-### Pines Configurados (Arduino Nano)
+⚠️ CRÍTICO (Nano R4): SD requiere VCC a 5V obligatoriamente.
+
+### Pines Configurados (Arduino Nano R4)
 
 | Pin | Función | Tipo | Notas |
 |-----|---------|------|-------|

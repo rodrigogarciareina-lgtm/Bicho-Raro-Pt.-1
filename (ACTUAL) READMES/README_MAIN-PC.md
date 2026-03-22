@@ -15,7 +15,7 @@ El **Main-PC** es la CPU principal del sistema de aviónica dual-redundante MT1.
 
 ## 🔧 Hardware y Pines
 
-### Configuración de Pines (Arduino Nano)
+### Configuración de Pines (Arduino Nano R4)
 
 | Pin | Función | Tipo | Notas |
 |-----|---------|------|-------|
@@ -23,8 +23,8 @@ El **Main-PC** es la CPU principal del sistema de aviónica dual-redundante MT1.
 | **D1** | TX Serial + Radio | Salida | Compartido con RED vía OR diódica |
 | **D2** | RESET (Kill-Switch) | Entrada | Desde RED-PC; si LOW = reset forzado |
 | **D3** | Heartbeat Output | Salida | Toggle HIGH/LOW cada 100ms |
-| **D5** | LED Amarillo | Salida | Estado general (IDLE: blink) |
-| **D6** | LED Verde | Salida | Estado ARMED (fijo HIGH) |
+| **D5** | LED Verde   | Salida | Grabando datos, nominal (apagado en vuelo)|
+| **D6** | LED Amarillo | Salida | Armado, Sats online
 | **D7** | LED Rojo | Salida | DESCENT: blink; LANDED: fijo |
 | **D8** | Buzzer (COMPARTIDO) | Salida | Sonido: despliegue, alarmas |
 | **D9** | Servo Paracaídas | Salida | PWM: 0° (cerrado) → 180° (abierto) |
@@ -267,22 +267,21 @@ SINCRONIZACIÓN: OK - Barómetros sincronizados
 ### Archivo: `Vxx.csv`
 
 ```csv
-ms,alt,vvel,mask,state
-0,0.00,0.00,0,0
-100,0.05,0.05,0,0
-200,0.12,0.08,0,1
-[...]
-5000,250.50,15.20,524288,2
-5100,265.80,15.30,524288,2
-[...]
+ms,alt,pres,temp,bat,state
+0,0.00,101325.50,22.50,7.40,0
+200,0.05,101324.80,22.51,7.40,0
+400,0.12,101323.90,22.52,7.39,1
 ```
 
-**Columnas:**
-- `ms`: Timestamp absoluto
-- `alt`: Altitud relativa (m)
-- `vvel`: Velocidad vertical (m/s)
-- `mask`: errorMask en decimal
-- `state`: Estado FSM
+Con la documentación de columnas debajo:
+```
+ms        → Timestamp (ms)
+alt       → Altitud relativa (m)
+pres      → Presión absoluta (Pa)
+temp      → Temperatura (°C)
+bat       → Tensión batería (V)
+state     → Estado FSM (0=IDLE, 1=ARMED, 2=BOOST, 3=COAST, 4=DEPLOY, 5=DESCENT, 6=LANDED)
+
 
 **Frecuencia:** 5Hz (cada 200ms)
 
@@ -447,6 +446,9 @@ MEDIDAS Main:
 3. **Latencia BMP:** ~5ms por lectura, acumula en dt
 4. **Conflicto Serial:** Main y RED usan mismo bus; main primero (maestro)
 5. **GPS pasivo RED:** No interfiere con Main, solo escucha TX
+6. **SD requiere 5V en VCC:** En el Arduino Nano R4, el módulo SD
+   no funciona con VCC a 3.3V. Conectar obligatoriamente a 5V.
+   Los pines de datos (MOSI, MISO, SCK, CS) van a 3.3V lógico sin problema.
 
 ---
 
