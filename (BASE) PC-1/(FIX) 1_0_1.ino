@@ -111,19 +111,30 @@ float calibrarPresion() {
 }
 
 void inicializarSistemas() {
+  
+  
   // Limpiar estructura de errores
   tx.errorMask = 0;
-  
+  Serial.println("INIT: CS forzados HIGH");
+  Serial.println("INIT: Probando BMP...");
   // Configurar pin de heartbeat como salida
   pinMode(HEARTBEAT_PIN, OUTPUT);
   digitalWrite(HEARTBEAT_PIN, LOW);
-  
+
+  // Configurar pines SPI para evitar conflictos (SD y BMP)
+  pinMode(SD_CS, OUTPUT);
+  digitalWrite(SD_CS, HIGH);
+  pinMode(BMP_CS, OUTPUT);
+  digitalWrite(BMP_CS, HIGH);
+
   // Inicialización del BMP280
   if (!bmp.begin()) {  // sin argumentos
     tx.errorMask |= (1UL << 2);  // BIT 2: BAR (Barómetro error)
     digitalWrite(LED_ROJO, HIGH);
     systemCritical = true;
   }
+  Serial.print("INIT: presSuelo = ");
+  Serial.println(presSuelo);
 
   // Inicialización de SD
   if (!SD.begin(SD_CS)) {
@@ -146,15 +157,11 @@ void inicializarSistemas() {
   }
 
   // Calibración: Presión de suelo   //PARCHE bug bit bar siempre activo
-  float sumPres = 0;
+  // Calibración: Presión de suelo
   if (!systemCritical) {
-      for (int i = 0; i < 10; i++) {
-          sumPres += bmp.readPressure();
-          delay(10);
-      }
-      presSuelo = sumPres / 10.0;
+      presSuelo = calibrarPresion();
   }
-  
+
   // Servo en posición inicial (desarmado)
   myservo.attach(SERVO_PIN);
   myservo.write(0);
@@ -214,16 +221,18 @@ void actualizarSensores() {
 
 void logToSD() { //[v1.0.1 NUEVO] Correción de orden y campos para incluir batería y evitar datos erróneos
   if (sdOK) {
-    flightLog.print(tx.ms);         flightLog.print(",");
-    flightLog.print(tx.alt);        flightLog.print(",");
-    flightLog.print(tx.pres);       flightLog.print(",");
-    flightLog.print(tx.temp);       flightLog.print(",");
-    flightLog.print(tx.bat);        flightLog.print(",");
+    flightLog.print(tx.ms);    flightLog.print(",");
+    flightLog.print(tx.alt);   flightLog.print(",");
+    flightLog.print(tx.pres);  flightLog.print(",");
+    flightLog.print(tx.temp);  flightLog.print(",");
+    flightLog.print(tx.bat);   flightLog.print(",");
+    flightLog.println(tx.state);  // ← println solo aquí
+    flightLog.flush();
+    
+
     //flightLog.print(tx.vvel);     flightLog.print(","); //Comentado para evitar guardar datos erróneos
     //flightLog.print(tx.errorMask);flightLog.print(","); //Comentado para evitar guardar datos erróneos
-    flightLog.println(tx.state);    // ← println solo al final
-    flightLog.flush();   
-    
+
     // COORDENADAS GPS (COMENTADAS - Descomentar con GPS):
     // flightLog.print(",");
     // flightLog.print(gpsLat, 6);   // 6 decimales
@@ -277,9 +286,9 @@ void gestionarVuelo() {
       break;
 
     case 3: // COASTING (Sin motor)
-      tx.errorMask &= ~(1UL << 19);  // Limpiar IMP
-      if (tx.alt > altMax) altMax = tx.alt;
-      if (altMax - tx.alt > 1.5) { tx.state = 4; }
+      tx.errorMask &= ~(1UL << 19); // Limpiar IMP
+      if (tx.alt > altMax) altMax = tx.alt; 
+      if (altMax - tx.alt > 1.5) { tx.state = 4; } 
       break;
     
     case 4: // [v1.0 NUEVO] DEPLOY (Desplegar paracaídas - AUTOMÁTICO)
@@ -381,13 +390,7 @@ void procesarComandos() {
       altMax = 0;
       Serial.println("ACK: RESET LÓGICO");
     }
-    else if (cmd == "CALIB") {
-      // Media de 10 medidas para reducir ruido
-      float sumPres = 0;
-      for (int i = 0; i < 10; i++) {
-        sumPres += bmp.readPressure();
-        delay(10);  // 10ms entre lecturas
-      }
+   else if (cmd == "CALIB") {
       presSuelo = calibrarPresion();
       Serial.println("ACK: SUELO CALIBRADO (media de 10 medidas)");
     }
