@@ -17,7 +17,7 @@
  * - Entonces RESET del Main-PC es activado
  * 
  * [RELEASE NOTES]
- * MEJORAS v1.0.1(2) vs v1.0.0: 
+ * MEJORAS v1.0.1(2) vs v1.0.1: 
  * - Corrección de bug crítico: Bit de error del barómetro (BIT 2) siempre activo debido a falta de inicialización de presSuelo
  * - Corrección de bug: Presión guardada en CSV sin dividir por 100 (hPa) para legibilidad
  * - Mejora de estabilidad: Calibración de presión de suelo solo si el BMP se inicializó correctamente (evita que el sistema entre en estado crítico por un fallo de sensor)

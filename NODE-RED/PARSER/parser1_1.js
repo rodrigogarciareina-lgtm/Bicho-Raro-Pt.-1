@@ -24,7 +24,7 @@ const telemetry = {
 
 // 4. Mapeo de Flags (Para tus botones verdes/rojos)
 const m = telemetry.errorMask;
-
+//[v1.1] Ajuste de mapeo de flags para reflejar correctamente los bits según tu imagen de referencia. ¡Revisa los comentarios para entender cada uno!
 telemetry.flags = {
     // FILA 1: Hardware
     imu_ok:  !(m & (1 << 1)),  // BIT 1: IMU
