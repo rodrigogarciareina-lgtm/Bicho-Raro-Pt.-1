@@ -839,4 +839,4 @@ LECCIÓN: Considerar mecanismo pasivo de despliegue
 - **Autor:** MT1 Flight Computer Team (Rodrigo García Reina)
 - **Lenguaje:** Arduino C++
 - **Versión:** 1.0.0 
-- **Fecha:** 20 Mar 2026
+- **Fecha:** 22 Mar 2026
