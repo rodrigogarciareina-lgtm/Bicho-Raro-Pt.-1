@@ -33,13 +33,17 @@
 
 #define BMP_CS 10              // Barómetro (SPI)
 #define SD_CS 4                // Tarjeta SD (SPI)
-#define LED_AMAR 5             // LED Amarillo (estado)
-#define LED_VERD 6             // LED Verde (armado)
+#define LED_VERD 5             // LED Verde (armado)
+#define LED_AMAR 6             // LED Amarillo (estado)
 #define LED_ROJO 7             // LED Rojo (descenso/fallo)
 #define BUZZER 8               // Zumbador (COMPARTIDO con RED, salida conjunta)
 #define SERVO_PIN 9            // Servo paracaídas
 #define HEARTBEAT_PIN 3        // SALIDA: Heartbeat Main-PC (pulso cada 100ms)
 #define BATT_PIN A0            // [v1.0 NUEVO] Entrada analógica: Batería (divisor 1:2)
+
+
+
+
 
 // ===============================================
 // 2. ESTRUCTURA DE TELEMETRÍA (29 BYTES)
@@ -74,7 +78,7 @@ const float BATT_MULTIPLIER = 2.0;      // Divisor de tensión 1:2
 const float BATT_CALIB_FACTOR = 1.048;   // Factor de calibración (ajustable)
 const float BAT_CRITICAL = 6.8;         // Umbral crítico: BIT 3 si < 6.8V
 
-Adafruit_BMP280 bmp(BMP_CS);
+Adafruit_BMP280 bmp(BMP_CS);  // SPI
 Servo myservo;
 File flightLog;
 char nombreArchivo[16];
@@ -96,6 +100,16 @@ bool servoDeployed = false;   // [v1.0 NUEVO] Flag de despliegue (previene dispa
 // 4. FUNCIONES - INICIALIZACIÓN Y SENSORES
 // ===============================================
 
+//[v1.0 NUEVO] Función: Calibrar presión de suelo con promedio de 10 medidas para reducir ruido
+float calibrarPresion() {
+    float suma = 0;
+    for (int i = 0; i < 10; i++) {
+        suma += bmp.readPressure();
+        delay(10);
+    }
+    return suma / 10.0;
+}
+
 void inicializarSistemas() {
   // Limpiar estructura de errores
   tx.errorMask = 0;
@@ -105,7 +119,7 @@ void inicializarSistemas() {
   digitalWrite(HEARTBEAT_PIN, LOW);
   
   // Inicialización del BMP280
-  if (!bmp.begin()) {
+  if (!bmp.begin()) {  // sin argumentos
     tx.errorMask |= (1UL << 2);  // BIT 2: BAR (Barómetro error)
     digitalWrite(LED_ROJO, HIGH);
     systemCritical = true;
@@ -131,13 +145,15 @@ void inicializarSistemas() {
     }
   }
 
-  // Calibración: Presión de suelo
+  // Calibración: Presión de suelo   //PARCHE bug bit bar siempre activo
   float sumPres = 0;
-  for (int i = 0; i < 10; i++) {
-    sumPres += bmp.readPressure();
-    delay(10);
+  if (!systemCritical) {
+      for (int i = 0; i < 10; i++) {
+          sumPres += bmp.readPressure();
+          delay(10);
+      }
+      presSuelo = sumPres / 10.0;
   }
-  presSuelo = sumPres / 10.0;
   
   // Servo en posición inicial (desarmado)
   myservo.attach(SERVO_PIN);
@@ -346,7 +362,7 @@ void procesarComandos() {
       }
       tx.state = 1;
       if (!systemCritical) {
-        presSuelo = bmp.readPressure();  // Solo calibrar si BMP funciona
+        if (!systemCritical) presSuelo = calibrarPresion(); // Recalibrar presión de suelo al armar para mayor precisión de altitud
       }
       Serial.println("ACK: SISTEMA ARMADO");
     }
@@ -372,7 +388,7 @@ void procesarComandos() {
         sumPres += bmp.readPressure();
         delay(10);  // 10ms entre lecturas
       }
-      presSuelo = sumPres / 10.0;
+      presSuelo = calibrarPresion();
       Serial.println("ACK: SUELO CALIBRADO (media de 10 medidas)");
     }
     else if (cmd == "STATUS") {
@@ -413,17 +429,12 @@ void procesarComandos() {
 
 void setup() {
   Serial.begin(115200);
-  
-  // Configurar LEDs y buzzer como salidas
   pinMode(LED_AMAR, OUTPUT);
   pinMode(LED_VERD, OUTPUT);
   pinMode(LED_ROJO, OUTPUT);
   pinMode(BUZZER, OUTPUT);
-  
-  // Inicializar todos los sistemas
-  inicializarSistemas();
-  
-  Serial.println("MAIN-PC v1.0.0 INICIADO");
+  inicializarSistemas();  // ← solo esto, sin calibrarPresion() antes
+  Serial.println("MAIN-PC v1.0.1(2) INICIADO");
 }
 
 void loop() {
@@ -691,7 +702,7 @@ SENSORES A INTEGRAR (según tu plan):
 */
 
 
-//[V1.0.0]
+//[V1.0.1]
 // ===============================================
 // NOTAS FINALES Y PRÓXIMAS EXPANSIONES
 // ===============================================
