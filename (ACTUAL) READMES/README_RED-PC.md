@@ -1,4 +1,4 @@
-# 🛡️ RED-PC (v1.0) - Sistema de Redundancia y Recuperación MT1
+# 🛡️ RED-PC (v1.0.1(2)) - Sistema de Redundancia y Recuperación MT1
 
 ## 📋 Descripción General
 
